@@ -70,15 +70,15 @@ body {
 @keyframes pulse-dot { 50% { opacity: .35; } }
 .pulse-dot { animation: pulse-dot 2s infinite; }
 
-/* ── glass cursor (fine pointers only; the class is added by GlassCursor) ── */
-html.glass-cursor, html.glass-cursor * { cursor: none !important; }
-.cursor-dot {
-  background: radial-gradient(circle at 35% 30%, #fff, rgba(255,255,255,.75) 45%, rgba(46,230,172,.55));
-  box-shadow: 0 0 10px rgba(46,230,172,.85), 0 0 2px #fff, inset 0 0 1px rgba(255,255,255,.9);
-  transition: opacity .2s, width .18s, height .18s, box-shadow .2s;
+/* ── glass dot cursor ──
+   Native CSS cursor images, so the OS draws it: zero lag, no JS on pointer move.
+   Mouse/trackpad only; touch devices keep their default behaviour. */
+@media (pointer: fine) {
+  html, html * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.38' cy='.32' r='.75'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.45' stop-color='%23fff' stop-opacity='.8'/%3E%3Cstop offset='1' stop-color='%232ee6ac' stop-opacity='.75'/%3E%3C/radialGradient%3E%3CradialGradient id='h'%3E%3Cstop offset='.3' stop-color='%232ee6ac' stop-opacity='0.5'/%3E%3Cstop offset='1' stop-color='%232ee6ac' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='12.0' cy='12.0' r='12.0' fill='url(%23h)'/%3E%3Ccircle cx='12.0' cy='12.0' r='5' fill='url(%23g)' stroke='%23fff' stroke-opacity='.85' stroke-width='.6'/%3E%3C/svg%3E") 12 12, auto !important; }
+  a, a *, button, button *, label, select, summary, [role="button"], [role="button"] *, [tabindex]:not([tabindex="-1"]), [tabindex]:not([tabindex="-1"]) * {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.38' cy='.32' r='.75'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.55' stop-color='%232ee6ac' stop-opacity='.9'/%3E%3Cstop offset='1' stop-color='%232ee6ac'/%3E%3C/radialGradient%3E%3CradialGradient id='h'%3E%3Cstop offset='.3' stop-color='%232ee6ac' stop-opacity='0.6'/%3E%3Cstop offset='1' stop-color='%232ee6ac' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16.0' cy='16.0' r='16.0' fill='url(%23h)'/%3E%3Ccircle cx='16.0' cy='16.0' r='7' fill='url(%23g)' stroke='%23fff' stroke-opacity='.85' stroke-width='.6'/%3E%3C/svg%3E") 16 16, pointer !important;
+  }
 }
-.cursor-dot[data-hot="true"] { width: 14px; height: 14px; background: radial-gradient(circle at 35% 30%, #fff, rgba(46,230,172,.85) 55%); box-shadow: 0 0 16px rgba(46,230,172,.95); }
-.cursor-dot[data-down="true"] { width: 7px; height: 7px; }
 
 /* ── ambient background ──
    Perf: everything animates transform/opacity only (compositor), no filters or blend modes.

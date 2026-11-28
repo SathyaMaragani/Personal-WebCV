@@ -8,14 +8,12 @@ import Experience from './components/Experience'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
 import AmbientBackground from './components/AmbientBackground'
-import GlassCursor from './components/GlassCursor'
 
 export default function App() {
   const [navReady, setNavReady] = useState(false)
   return (
     <div className="relative min-h-screen w-full">
       <AmbientBackground />
-      <GlassCursor />
       <Navbar visible={navReady} />
       <main id="main" className="w-full">
         <AgentHero onNav={() => setNavReady(true)} />

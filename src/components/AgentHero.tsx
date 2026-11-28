@@ -81,7 +81,12 @@ export default function AgentHero({ onNav }: { onNav: () => void }) {
       ctx.add(() => {
         const base = el.getBoundingClientRect()
         const box = (n: HTMLElement) => { const r = n.getBoundingClientRect(); return { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height } }
+        // measure at the resting layout: the CTAs/card are pre-offset for their entrance, and
+        // getBoundingClientRect includes transforms (that offset put the selection box 60px out)
+        gsap.set([T.cta, T.card], { x: 0, y: 0, scale: 1 })
         const B = Object.fromEntries(Object.entries(T).map(([k, n]) => [k, box(n)]))
+        gsap.set(T.cta, { x: 60 })
+        gsap.set(T.card, { y: 24, scale: 0.98 })
         // the image region: the visible part of the background, inside the first screen
         const vh = Math.min(base.height, window.innerHeight)
         const img = { x: Math.max(B.bg.x, base.width * 0.45), y: 90, w: 0, h: 0 }
