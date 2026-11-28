@@ -1,94 +1,71 @@
-import { useRef } from 'react'
-import { motion, useInView } from 'framer-motion'
+import { motion } from 'framer-motion'
+import { ArrowRight } from 'lucide-react'
+import SectionHeader from './SectionHeader'
+import arch from '../assets/generated/about-arch.webp'
 
 const STATS = [
-  { n: '3+', label: 'Production Apps' },
-  { n: '2+', label: 'Years Coding' },
-  { n: '3', label: 'Certifications' },
-  { n: '100%', label: 'Passion' },
+  ['10+', 'Shipped projects'],
+  ['2+', 'Years coding'],
+  ['3', 'Certifications'],
+  ['35', 'Tools in my stack'],
 ]
 
-const TAGS = [
-  '📍 Hyderabad, Telangana',
-  '🎓 B.Tech AI & Data Science',
-  '💼 Independent Developer',
-  '✅ Open to Opportunities',
+const LINES: React.ReactNode[] = [
+  <><span className="text-violet">## </span><span className="font-bold text-white">Sathya Krishna</span></>,
+  <>I'm a <b className="text-white">motivated, detail-oriented web developer</b> who builds modern, responsive, user-focused web apps.</>,
+  <>I specialise in the <span className="text-accent">React ecosystem</span> with TypeScript. Lately that also means <span className="text-cyan">AI agents</span>, on-device models and 3D on the web.</>,
+  <>Currently pursuing a <b className="text-white">B.Tech in AI &amp; Data Science</b>, bringing technical depth and design thinking together.</>,
+  <><span className="text-dim">- </span>Hyderabad, Telangana · independent developer, open to opportunities</>,
 ]
 
-const card: React.CSSProperties = {
-  borderRadius: 16,
-  border: '1px solid rgba(255,255,255,0.07)',
-  background: 'rgba(255,255,255,0.03)',
-  padding: '28px 24px',
-  textAlign: 'center',
-  transition: 'border-color 0.3s, background 0.3s',
-}
+const reveal = { initial: { opacity: 0, y: 12 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: '-60px' } }
 
 export default function About() {
-  const ref = useRef(null)
-  const inView = useInView(ref, { once: true, margin: '-50px' })
-
   return (
-    <section id="about" ref={ref} style={{ width: '100%', padding: '96px 24px', background: '#0b0f1a' }}>
-      <div style={{ maxWidth: 960, margin: '0 auto', width: '100%' }}>
+    <section id="about" className="w-full px-5 py-28">
+      <div className="mx-auto max-w-[1200px]">
+        <SectionHeader eyebrow="About" title="About me" note="A developer and builder who loves crafting useful, performant and good-looking digital experiences." />
 
-        {/* header */}
-        <motion.div initial={{ opacity: 0, y: 24 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5 }}
-          style={{ textAlign: 'center', marginBottom: 56 }}>
-          <span style={{ display: 'inline-block', padding: '5px 14px', borderRadius: 999, border: '1px solid rgba(0,201,167,0.25)', background: 'rgba(0,201,167,0.07)', color: '#00c9a7', fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 16 }}>
-            Get to know me
-          </span>
-          <h2 style={{ fontSize: 'clamp(28px,4vw,42px)', fontWeight: 900, color: '#fff', lineHeight: 1.1 }}>About Me</h2>
-        </motion.div>
+        <div className="grid gap-5 lg:grid-cols-[0.85fr_1.15fr]">
+          {/* image card */}
+          <motion.figure {...reveal} transition={{ duration: 0.35 }} className="glass glass-edge group relative min-h-[300px] overflow-hidden rounded-[20px]">
+            <img src={arch} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.02]" />
+            <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/30 to-transparent" aria-hidden />
+            <figcaption className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-4">
+              <p className="text-sm leading-snug text-fg/90">Builder at heart,<br />product-minded in practice.</p>
+              <a href="#projects" aria-label="See my projects" className="glass grid h-11 w-11 shrink-0 place-items-center rounded-full text-fg transition hover:text-accent"><ArrowRight size={16} /></a>
+            </figcaption>
+          </motion.figure>
 
-        {/* bio block — centered */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ delay: 0.1, duration: 0.5 }}
-          style={{ maxWidth: 680, margin: '0 auto 48px', textAlign: 'center' }}>
-          <p style={{ color: '#94a3b8', fontSize: 17, lineHeight: 1.8, marginBottom: 16 }}>
-            I'm a <strong style={{ color: '#e2e8f0', fontWeight: 700 }}>motivated and detail-oriented Web Developer</strong> with hands-on experience building modern, responsive, and user-focused web applications.
-          </p>
-          <p style={{ color: '#94a3b8', fontSize: 16, lineHeight: 1.8, marginBottom: 16 }}>
-            I specialise in the <span style={{ color: '#00c9a7', fontWeight: 600 }}>React ecosystem</span> with TypeScript, turning complex problems into elegant, user-friendly products. Currently pursuing a B.Tech in AI & Data Science, I bridge technical depth with design thinking.
-          </p>
-
-          {/* tags */}
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'center', marginTop: 28 }}>
-            {TAGS.map(t => (
-              <span key={t} style={{ padding: '7px 16px', borderRadius: 10, border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.04)', color: '#94a3b8', fontSize: 13, fontWeight: 500 }}>
-                {t}
-              </span>
-            ))}
-          </div>
-        </motion.div>
-
-        {/* stats row */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16 }}>
-          {STATS.map((s, i) => (
-            <motion.div key={s.label}
-              initial={{ opacity: 0, y: 18 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ delay: 0.2 + i * 0.08 }}
-              style={card}
-              onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.borderColor = 'rgba(0,201,167,0.25)'; (e.currentTarget as HTMLDivElement).style.background = 'rgba(0,201,167,0.04)' }}
-              onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.borderColor = 'rgba(255,255,255,0.07)'; (e.currentTarget as HTMLDivElement).style.background = 'rgba(255,255,255,0.03)' }}
-            >
-              <div style={{ fontSize: 42, fontWeight: 900, color: '#00c9a7', lineHeight: 1, marginBottom: 8 }}>{s.n}</div>
-              <div style={{ fontSize: 13, color: '#64748b', fontWeight: 500 }}>{s.label}</div>
+          <div className="flex flex-col gap-5">
+            {/* frosted editor */}
+            <motion.div {...reveal} transition={{ duration: 0.35, delay: 0.05 }} className="glass flex-1 overflow-hidden rounded-[20px]">
+              <div className="flex items-center gap-2 border-b border-line px-4 py-2.5 font-mono text-[11px] text-dim">
+                <i className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" /><i className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" /><i className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
+                <span className="ml-2">about.md</span>
+              </div>
+              <ol className="py-4 font-mono text-[13px] leading-7 sm:text-sm">
+                {LINES.map((l, i) => (
+                  <li key={i} className="grid grid-cols-[3rem_1fr]">
+                    <span className="border-r border-line pr-3 text-right text-dim select-none" aria-hidden>{i + 1}</span>
+                    <p className="px-5 text-muted">{l}</p>
+                  </li>
+                ))}
+              </ol>
             </motion.div>
-          ))}
-        </div>
 
-        {/* achievements */}
-        <motion.div initial={{ opacity: 0, y: 18 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ delay: 0.6 }}
-          style={{ marginTop: 32, ...card, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, padding: '24px' }}
-          onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.borderColor = 'rgba(0,201,167,0.25)'; (e.currentTarget as HTMLDivElement).style.background = 'rgba(0,201,167,0.04)' }}
-          onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.borderColor = 'rgba(255,255,255,0.07)'; (e.currentTarget as HTMLDivElement).style.background = 'rgba(255,255,255,0.03)' }}
-        >
-          <div style={{ fontSize: 13, color: '#64748b', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Key Achievement</div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span style={{ fontSize: 24 }}>🏆</span>
-            <span style={{ fontSize: 18, color: '#e2e8f0', fontWeight: 600 }}>AlgoMath Datathon 2026 Winner</span>
+            {/* stats strip */}
+            <motion.dl {...reveal} transition={{ duration: 0.35, delay: 0.1 }} className="glass grid grid-cols-2 overflow-hidden rounded-[20px] sm:grid-cols-4">
+              {STATS.map(([n, l], i) => (
+                <div key={l} className={`px-5 py-4 ${i ? 'sm:border-l' : ''} ${i % 2 ? 'border-l' : ''} ${i > 1 ? 'border-t sm:border-t-0' : ''} border-line`}>
+                  <dt className="sr-only">{l}</dt>
+                  <dd className="text-3xl font-bold text-accent">{n}</dd>
+                  <dd className="font-mono text-[11px] text-muted">{l}</dd>
+                </div>
+              ))}
+            </motion.dl>
           </div>
-        </motion.div>
-
+        </div>
       </div>
     </section>
   )

@@ -1,239 +1,209 @@
-import { useRef } from 'react'
-import { motion, useInView } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
+import { motion, useScroll } from 'framer-motion'
+import { ArrowUpRight } from 'lucide-react'
+import SectionHeader from './SectionHeader'
+import ProjectWidget from './ProjectWidgets'
+import { GithubIcon } from './icons'
+import { BUILDS, FEATURED, GH, type Build, type Featured } from '../data/projects'
 
-import babuhubLogo from '../assets/babuhub-logo.svg'
-import trackntradeLogo from '../assets/trackntrade-logo.png'
-import babuhubSS from '../assets/babuhub-ss.png'
-import qtSS from '../assets/qtdairy-ss.png'
-import trackntradeSS from '../assets/trackntrade-ss.png'
+const go = (id: string) => document.getElementById(`proj-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
-const GH = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" /></svg>
-const EX = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" /><polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" /></svg>
-
-interface Project {
-  title: string
-  sub: string
-  url: string
-  github: string
-  logo: string | null
-  logoBg: string
-  ss: string
-  ssBg: string
-  desc: string
-  bullets: string[]
-  tags: string[]
-  accent: string
-  mono: string
+function Links({ url, repo, accent, title }: { url?: string; repo: string; accent: string; title: string }) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {url && (
+        <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${title} live site`}
+          className="inline-flex min-h-10 items-center gap-1.5 rounded-xl px-4 text-sm font-semibold transition hover:brightness-110" style={{ background: accent, color: '#062b20' }}>
+          View live <ArrowUpRight size={15} />
+        </a>
+      )}
+      <a href={`${GH}/${repo}`} target="_blank" rel="noopener noreferrer" aria-label={`${title} source code on GitHub`}
+        className="glass inline-flex min-h-10 items-center gap-2 rounded-xl px-4 text-sm text-fg transition hover:border-white/25">
+        <GithubIcon size={15} /> Source
+      </a>
+    </div>
+  )
 }
 
-const PROJECTS: Project[] = [
-  {
-    title: 'Babuhub',
-    sub: 'Interactive Java Learning Platform',
-    url: 'https://babuhub.vercel.app',
-    github: 'https://github.com/SathyaKrishna-M/JavaPrep',
-    logo: babuhubLogo,
-    logoBg: '#0d1a33',
-    ss: babuhubSS,
-    ssBg: '#0d1a33',
-    desc: 'A next-generation platform for mastering Java through animated visualizations and step-by-step code execution, with a real-time memory visualizer showing stack and heap states.',
-    bullets: [
-      'Animated code visualization engine for step-by-step execution & variable tracking',
-      'Real-time stack / heap memory visualizer and Mermaid.js diagrams across 9 Java topics',
-      'Modern glassmorphism UI — Next.js 14, Framer Motion & React Flow',
-    ],
-    tags: ['Next.js 14', 'TypeScript', 'Tailwind CSS', 'Framer Motion', 'React Flow', 'Mermaid.js'],
-    accent: '#00c9a7',
-    mono: 'BB',
-  },
-  {
-    title: 'QT – Quality Time',
-    sub: 'Encrypted Journaling App',
-    url: 'https://qtdiary.vercel.app/',
-    github: 'https://github.com/SathyaKrishna-M/SelfJournal',
-    logo: null,
-    logoBg: 'rgba(129,140,248,0.15)',
-    ss: qtSS,
-    ssBg: '#f5f0e8',
-    desc: 'A privacy-first digital journal with zero-knowledge AES-GCM encryption. Offline-first PWA with Google Drive backup, calendar visualization, and a beautiful book-like UX.',
-    bullets: [
-      'Client-side AES-GCM encryption — zero plaintext ever leaves the device',
-      'Offline-first PWA using IndexedDB (Dexie.js) with full-text search',
-      'Google Drive encrypted backup, calendar view & Tiptap rich-text editor',
-    ],
-    tags: ['React 19', 'TypeScript', 'Zustand', 'Dexie.js', 'Web Crypto API', 'PWA'],
-    accent: '#818cf8',
-    mono: 'QT',
-  },
-  {
-    title: 'TracknTrade',
-    sub: 'Trading Analytics Dashboard',
-    url: 'https://trackntrade.vercel.app',
-    github: 'https://github.com/SathyaKrishna-M/TradeJournal',
-    logo: trackntradeLogo,
-    logoBg: '#00a374',
-    ss: trackntradeSS,
-    ssBg: '#0a0f0d',
-    desc: 'A real-time analytics dashboard for funded traders to track equity curves, drawdown limits, P&L calendars, and performance radar charts with MT5 import and Firebase sync.',
-    bullets: [
-      'Real-time equity curve, drawdown tracker & performance radar (Recharts)',
-      'Interactive P&L calendar with colour-coded daily indicators',
-      'MT5 HTML import, Firebase real-time sync & fully responsive dark UI',
-    ],
-    tags: ['React 18', 'TypeScript', 'Firebase', 'Recharts', 'shadcn/ui', 'Tailwind CSS'],
-    accent: '#34d399',
-    mono: 'TR',
-  },
-]
-
-export default function Projects() {
-  const ref = useRef(null)
-  const inView = useInView(ref, { once: true, margin: '-50px' })
-
+function BrowserShot({ src, alt, url, accent }: { src: string; alt: string; url?: string; accent: string }) {
+  const [t, setT] = useState('')
   return (
-    <section id="projects" ref={ref} style={{ width: '100%', padding: '96px 24px', background: '#080c15' }}>
-      <div style={{ maxWidth: 960, margin: '0 auto', width: '100%' }}>
-
-        {/* header */}
-        <motion.div initial={{ opacity: 0, y: 24 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5 }}
-          style={{ textAlign: 'center', marginBottom: 56 }}>
-          <span style={{ display: 'inline-block', padding: '5px 14px', borderRadius: 999, border: '1px solid rgba(0,201,167,0.25)', background: 'rgba(0,201,167,0.07)', color: '#00c9a7', fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 16 }}>
-            What I've built
-          </span>
-          <h2 style={{ fontSize: 'clamp(28px,4vw,42px)', fontWeight: 900, color: '#fff', lineHeight: 1.1, marginBottom: 12 }}>Featured Projects</h2>
-          <p style={{ color: '#64748b', fontSize: 15, maxWidth: 420, margin: '0 auto' }}>
-            Production-ready apps with real users, built with modern tech stacks.
-          </p>
-        </motion.div>
-
-        {/* project cards */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-          {PROJECTS.map((p, i) => (
-            <motion.div key={p.title}
-              initial={{ opacity: 0, y: 36 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.55, delay: i * 0.13 }}
-              className="proj-card"
-              style={{ borderRadius: 20, border: '1px solid rgba(255,255,255,0.07)', background: 'rgba(255,255,255,0.025)', overflow: 'hidden', transition: 'border-color 0.3s' }}
-              onMouseEnter={e => (e.currentTarget as HTMLDivElement).style.borderColor = `${p.accent}35`}
-              onMouseLeave={e => (e.currentTarget as HTMLDivElement).style.borderColor = 'rgba(255,255,255,0.07)'}
-            >
-              {/* top accent line */}
-              <div style={{ height: 2, background: `linear-gradient(to right, ${p.accent}, transparent)` }} />
-
-              <div className="proj-inner">
-                {/* ── Screenshot panel ── */}
-                <div className="proj-ss-panel" style={{ background: p.ssBg, position: 'relative', overflow: 'hidden', flexShrink: 0 }}>
-                  {/* browser chrome bar */}
-                  <div style={{ background: 'rgba(0,0,0,0.35)', padding: '8px 12px', display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0, borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
-                    <span style={{ width: 10, height: 10, borderRadius: '50%', background: '#ff5f57', display: 'block', flexShrink: 0 }} />
-                    <span style={{ width: 10, height: 10, borderRadius: '50%', background: '#febc2e', display: 'block', flexShrink: 0 }} />
-                    <span style={{ width: 10, height: 10, borderRadius: '50%', background: '#28c840', display: 'block', flexShrink: 0 }} />
-                    <div style={{ flex: 1, height: 18, borderRadius: 4, background: 'rgba(255,255,255,0.08)', marginLeft: 6, display: 'flex', alignItems: 'center', paddingLeft: 8 }}>
-                      <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.3)', fontFamily: 'monospace' }}>{p.url.replace('https://', '')}</span>
-                    </div>
-                  </div>
-                  {/* screenshot image */}
-                  <div style={{ overflow: 'hidden', flex: 1 }}>
-                    <img
-                      src={p.ss}
-                      alt={`${p.title} screenshot`}
-                      style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top', display: 'block', transition: 'transform 0.4s ease' }}
-                      onMouseEnter={e => (e.currentTarget as HTMLImageElement).style.transform = 'scale(1.03)'}
-                      onMouseLeave={e => (e.currentTarget as HTMLImageElement).style.transform = 'scale(1)'}
-                    />
-                  </div>
-                </div>
-
-                {/* ── Content panel ── */}
-                <div className="proj-content" style={{ padding: '24px 24px 22px', display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-
-                  {/* title row */}
-                  <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, marginBottom: 10 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-                      {/* logo / monogram */}
-                      <div style={{ width: 44, height: 44, borderRadius: 12, background: p.logoBg, border: `1px solid ${p.accent}25`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, overflow: 'hidden', padding: p.logo ? 7 : 0 }}>
-                        {p.logo
-                          ? <img src={p.logo} alt={p.title + ' logo'} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
-                          : <span style={{ fontWeight: 900, fontSize: 14, color: p.accent }}>{p.mono}</span>}
-                      </div>
-                      <div style={{ minWidth: 0 }}>
-                        <h3 style={{ fontSize: 18, fontWeight: 800, color: '#fff', lineHeight: 1.2, margin: 0 }}>{p.title}</h3>
-                        <p style={{ fontSize: 12, color: '#64748b', margin: '3px 0 0' }}>{p.sub}</p>
-                      </div>
-                    </div>
-                    {/* action links */}
-                    <div style={{ display: 'flex', gap: 7, flexShrink: 0 }}>
-                      {[
-                        { href: p.github, icon: <GH />, hover: '#e2e8f0' },
-                        { href: p.url, icon: <EX />, hover: p.accent },
-                      ].map((btn, bi) => (
-                        <a key={bi} href={btn.href} target="_blank" rel="noopener noreferrer"
-                          style={{ width: 34, height: 34, borderRadius: 9, border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.04)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748b', textDecoration: 'none', transition: 'color 0.2s, border-color 0.2s' }}
-                          onMouseEnter={e => { const el = e.currentTarget as HTMLAnchorElement; el.style.color = btn.hover; el.style.borderColor = 'rgba(255,255,255,0.22)' }}
-                          onMouseLeave={e => { const el = e.currentTarget as HTMLAnchorElement; el.style.color = '#64748b'; el.style.borderColor = 'rgba(255,255,255,0.1)' }}>
-                          {btn.icon}
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* live url */}
-                  <a href={p.url} target="_blank" rel="noopener noreferrer"
-                    style={{ fontSize: 11.5, color: p.accent, textDecoration: 'none', fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: 5, marginBottom: 12, opacity: 0.8 }}>
-                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10" /><line x1="2" y1="12" x2="22" y2="12" /><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z" /></svg>
-                    {p.url.replace('https://', '')}
-                  </a>
-
-                  {/* description */}
-                  <p style={{ color: '#94a3b8', fontSize: 13.5, lineHeight: 1.7, marginBottom: 14 }}>{p.desc}</p>
-
-                  {/* bullets */}
-                  <ul style={{ listStyle: 'none', marginBottom: 16, display: 'flex', flexDirection: 'column', gap: 7 }}>
-                    {p.bullets.map(b => (
-                      <li key={b} style={{ display: 'flex', alignItems: 'flex-start', gap: 9, fontSize: 13, color: '#94a3b8', lineHeight: 1.6 }}>
-                        <span style={{ width: 4, height: 4, borderRadius: '50%', background: p.accent, flexShrink: 0, marginTop: 7 }} />
-                        {b}
-                      </li>
-                    ))}
-                  </ul>
-
-                  {/* tags */}
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7, marginTop: 'auto' }}>
-                    {p.tags.map(t => (
-                      <span key={t} style={{ padding: '4px 9px', borderRadius: 6, border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.03)', color: '#64748b', fontSize: 11.5, fontWeight: 500 }}>
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-
-                </div>
-              </div>
-            </motion.div>
-          ))}
+    <div className="[perspective:1200px]">
+      <div
+        onMouseMove={e => {
+          const r = e.currentTarget.getBoundingClientRect()
+          const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5
+          setT(`rotateY(${x * 5}deg) rotateX(${-y * 5}deg)`)
+        }}
+        onMouseLeave={() => setT('')}
+        style={{ transform: t, transition: 'transform .25s ease-out', boxShadow: `0 24px 60px -20px ${accent}40` }}
+        className="glass overflow-hidden rounded-[18px]"
+      >
+        <div className="flex items-center gap-1.5 border-b border-line px-3 py-2">
+          <i className="h-2 w-2 rounded-full bg-[#ff5f57]" /><i className="h-2 w-2 rounded-full bg-[#febc2e]" /><i className="h-2 w-2 rounded-full bg-[#28c840]" />
+          <span className="ml-2 truncate rounded-md bg-white/[0.05] px-2 py-0.5 font-mono text-[10px] text-dim">{url ? url.replace(/^https?:\/\//, '') : 'localhost'}</span>
         </div>
+        <img src={src} alt={alt} loading="lazy" className="aspect-[16/10] w-full object-cover object-top" />
+      </div>
+    </div>
+  )
+}
 
+function Scene({ p, i }: { p: Featured; i: number }) {
+  return (
+    <motion.article id={`proj-${p.id}`} aria-labelledby={`proj-${p.id}-title`}
+      initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-80px' }} transition={{ duration: 0.35 }}
+      className="glass scroll-mt-28 rounded-[22px] p-5 sm:p-7" style={{ borderColor: `${p.accent}2a` }}>
+      <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <span className="font-mono text-5xl leading-none font-bold text-transparent" style={{ WebkitTextStroke: `1px ${p.accent}` }} aria-hidden>{String(i + 1).padStart(2, '0')}</span>
+          <div>
+            <h3 id={`proj-${p.id}-title`} className="text-[clamp(22px,2.6vw,30px)] leading-tight font-bold text-white">{p.title}</h3>
+            <p className="text-sm text-muted">{p.sub}</p>
+          </div>
+        </div>
+        <Links url={p.url} repo={p.repo} accent={p.accent} title={p.title} />
+      </header>
+
+      <div className={`grid items-start gap-5 ${p.img && p.widget ? 'lg:grid-cols-2' : ''}`}>
+        {p.widget && <ProjectWidget id={p.widget} accent={p.accent} />}
+        {p.img && <BrowserShot src={p.img} alt={`${p.title} screenshot`} url={p.url} accent={p.accent} />}
       </div>
 
-      {/* responsive styles */}
-      <style>{`
-        .proj-inner {
-          display: flex;
-          flex-direction: row;
-        }
-        .proj-ss-panel {
-          width: 42%;
-          min-height: 280px;
-          display: flex;
-          flex-direction: column;
-          border-right: 1px solid rgba(255,255,255,0.06);
-        }
-        .proj-content {
-          flex: 1;
-        }
-        @media (max-width: 680px) {
-          .proj-inner { flex-direction: column; }
-          .proj-ss-panel { width: 100%; min-height: 200px; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.06); }
-        }
-      `}</style>
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <p className="max-w-[65ch] text-base leading-relaxed text-fg/85">{p.desc}</p>
+        <ul className="space-y-2">
+          {p.bullets.map(b => (
+            <li key={b} className="flex gap-2.5 text-[15px] leading-relaxed text-muted">
+              <span className="mt-[10px] h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: p.accent }} aria-hidden />{b}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <ul className="mt-5 flex flex-wrap gap-1.5" aria-label="Technologies">
+        {p.tags.map(t => <li key={t} className="rounded-md border border-line bg-white/[0.03] px-2.5 py-1 font-mono text-xs text-muted">{t}</li>)}
+      </ul>
+    </motion.article>
+  )
+}
+
+/** Text-only thumbnail for repos without screenshots: accent light behind a frosted card. */
+function GlassThumb({ b }: { b: Build }) {
+  return (
+    <div className="relative h-full overflow-hidden bg-[#0a0b0f]">
+      <div aria-hidden className="absolute -top-1/3 -left-1/4 h-[90%] w-[70%] rounded-full blur-2xl transition duration-700 group-hover:scale-110" style={{ background: `${b.accent}55` }} />
+      <div aria-hidden className="absolute -right-1/4 -bottom-1/3 h-[80%] w-[60%] rounded-full bg-violet/30 blur-2xl" />
+      <div aria-hidden className="absolute inset-0 opacity-40" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px)', backgroundSize: '22px 22px', maskImage: 'radial-gradient(ellipse at center, #000 30%, transparent 75%)' }} />
+      <div className="glass glass-edge absolute inset-x-[9%] top-1/2 -translate-y-1/2 rounded-2xl px-4 py-3.5 transition duration-500 group-hover:-translate-y-[54%]">
+        <p className="font-mono text-[9px] tracking-[0.2em] uppercase" style={{ color: b.accent }}>{b.kicker ?? 'Repository'}</p>
+        <p className="mt-1 bg-gradient-to-b from-white to-white/60 bg-clip-text text-xl leading-tight font-bold text-transparent">{b.title}</p>
+        <p className="mt-1.5 truncate font-mono text-[10px] text-dim">SathyaMaragani/{b.repo}</p>
+      </div>
+      <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-white/[0.07] via-transparent to-transparent" />
+    </div>
+  )
+}
+
+function BuildCard({ b, i, wide }: { b: Build; i: number; wide?: boolean }) {
+  return (
+    <motion.article initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }} transition={{ duration: 0.3, delay: (i % 4) * 0.05 }}
+      className={`glass group flex flex-col overflow-hidden rounded-[18px] transition-colors hover:border-white/25 ${wide ? 'sm:col-span-2' : ''}`}>
+      <div className={`relative overflow-hidden border-b border-line ${wide ? 'aspect-[16/10] sm:aspect-[33/10]' : 'aspect-[16/10]'}`}>
+        {b.img
+          ? <img src={b.img} alt={`${b.title} screenshot`} loading="lazy" className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-[1.02]" />
+          : <GlassThumb b={b} />}
+        <span className="glass absolute top-3 left-3 rounded-md px-1.5 py-0.5 font-mono text-[10px] text-fg" aria-hidden>{String(i + 1).padStart(2, '0')}</span>
+        {/* an agent cursor drifts in on hover */}
+        <div aria-hidden className="pointer-events-none absolute right-6 bottom-5 flex translate-x-6 translate-y-4 items-start opacity-0 transition duration-300 group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100">
+          <svg width="16" height="18" viewBox="0 0 20 22"><path d="M2 2l15 8.5-6.6 1.7L7 19z" fill={b.accent} stroke="#0b0b0d" strokeWidth="1.5" /></svg>
+          <span className="mt-3 rounded px-1 font-mono text-[9px] font-bold text-ink" style={{ background: b.accent }}>reviewing</span>
+        </div>
+      </div>
+      <div className="flex flex-1 flex-col p-4">
+        <h4 className="font-semibold text-white">{b.title}</h4>
+        <p className="mt-1.5 flex-1 text-sm leading-relaxed text-muted">{b.line}</p>
+        <ul className="mt-3 flex flex-wrap gap-1" aria-label="Technologies">
+          {b.tags.map(t => <li key={t} className="rounded border border-line px-1.5 py-0.5 font-mono text-[10px] text-dim">{t}</li>)}
+        </ul>
+        <div className="mt-4 flex gap-2 text-sm">
+          {b.url && <a href={b.url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${b.title} live site`} className="inline-flex min-h-10 items-center gap-1 rounded-lg px-3 font-semibold" style={{ background: b.accent, color: '#062b20' }}>Live <ArrowUpRight size={14} /></a>}
+          <a href={`${GH}/${b.repo}`} target="_blank" rel="noopener noreferrer" aria-label={`${b.title} source on GitHub`} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-line px-3 text-muted hover:text-fg"><GithubIcon size={14} /> Code</a>
+        </div>
+      </div>
+    </motion.article>
+  )
+}
+
+export default function Projects() {
+  const [active, setActive] = useState<string>(FEATURED[0].id)
+  const listRef = useRef<HTMLDivElement>(null)
+  const { scrollYProgress } = useScroll({ target: listRef, offset: ['start 60%', 'end 60%'] })
+
+  useEffect(() => {
+    const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && setActive(e.target.id.replace('proj-', ''))), { rootMargin: '-40% 0px -55% 0px' })
+    FEATURED.forEach(p => { const el = document.getElementById(`proj-${p.id}`); if (el) io.observe(el) })
+    return () => io.disconnect()
+  }, [])
+
+  return (
+    <section id="projects" className="w-full px-5 py-28">
+      <div className="mx-auto max-w-[1200px]">
+        <SectionHeader eyebrow="Featured" title="Things I've shipped" right={<a href={GH} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-mono text-xs text-muted hover:text-accent">All repos on GitHub <ArrowUpRight size={14} /></a>} />
+
+        <div>{/* bounds the sticky mobile strip to the featured list */}
+          <nav aria-label="Featured projects" className="glass sticky top-20 z-20 mb-6 flex gap-2 overflow-x-auto rounded-2xl p-2 [scrollbar-width:none] lg:hidden">
+            {FEATURED.map(p => (
+              <button key={p.id} onClick={() => go(p.id)} aria-current={active === p.id ? 'true' : undefined}
+                className={`min-h-10 shrink-0 cursor-pointer rounded-xl px-3 text-sm ${active === p.id ? 'bg-white/[0.08] text-fg' : 'text-muted'}`}>
+                <span className="mr-2 inline-block h-1.5 w-1.5 rounded-full" style={{ background: p.accent }} aria-hidden />{p.title}
+              </button>
+            ))}
+          </nav>
+
+          <div className="grid gap-8 lg:grid-cols-[210px_minmax(0,1fr)]">
+            {/* desktop: sticky translucent dock with scroll progress */}
+            <nav aria-label="Featured projects" className="hidden lg:block">
+              <div className="glass sticky top-24 overflow-hidden rounded-[18px] p-2">
+                <div className="absolute top-3 bottom-3 left-2 w-px bg-line" aria-hidden />
+                <motion.div className="absolute top-3 bottom-3 left-2 w-px origin-top bg-accent" style={{ scaleY: scrollYProgress }} aria-hidden />
+                {FEATURED.map((p, i) => (
+                  <button key={p.id} onClick={() => go(p.id)} aria-current={active === p.id ? 'true' : undefined}
+                    className={`relative flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl pr-3 pl-5 text-left text-sm transition-colors ${active === p.id ? 'bg-white/[0.07] text-fg' : 'text-muted hover:text-fg'}`}>
+                    <span className="font-mono text-[11px] text-dim">{String(i + 1).padStart(2, '0')}</span>
+                    {p.title}
+                    {active === p.id && <motion.span layoutId="dock-dot" className="ml-auto h-1.5 w-1.5 rounded-full" style={{ background: p.accent, boxShadow: `0 0 10px ${p.accent}` }} />}
+                  </button>
+                ))}
+              </div>
+            </nav>
+
+            <div ref={listRef} className="space-y-8">
+              {FEATURED.map((p, i) => <Scene key={p.id} p={p} i={i} />)}
+            </div>
+          </div>
+        </div>
+
+        <div id="more-projects" className="mt-28 scroll-mt-28">
+          <SectionHeader eyebrow="More projects" title="More projects" note="The next best builds. Everything else lives on GitHub." />
+          {/* bento: the first (strongest) card spans two columns */}
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {BUILDS.map((b, i) => <BuildCard key={b.repo} b={b} i={i} wide={i === 0} />)}
+          </div>
+          <a href={`${GH}?tab=repositories`} target="_blank" rel="noopener noreferrer"
+            className="glass glass-edge group mt-6 flex flex-wrap items-center justify-between gap-4 rounded-[20px] p-5 transition hover:border-white/25 sm:p-6">
+            <span className="flex items-center gap-4">
+              <span className="grid h-12 w-12 place-items-center rounded-xl border border-accent/30 bg-accent/10 text-accent"><GithubIcon size={22} /></span>
+              <span>
+                <span className="block text-lg font-semibold text-white">Explore every repository</span>
+                <span className="block font-mono text-xs text-muted">experiments, coursework, firmware and older builds · github.com/SathyaMaragani</span>
+              </span>
+            </span>
+            <span className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold text-accent-ink transition group-hover:brightness-110">
+              View all on GitHub <ArrowUpRight size={16} />
+            </span>
+          </a>
+        </div>
+      </div>
     </section>
   )
 }

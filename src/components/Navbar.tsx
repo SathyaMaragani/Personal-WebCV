@@ -1,96 +1,94 @@
-import { useState, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X, Code2 } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Menu, X, Mail } from 'lucide-react'
+import { NAV } from './nav'
+import avatar from '../assets/avatar.webp'
+import { GithubIcon } from './icons'
+import { GH, EMAIL } from '../data/projects'
 
-const NAV_LINKS = ['About', 'Projects', 'Skills', 'Experience', 'Contact']
 
-export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false)
+const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+
+export default function Navbar({ visible }: { visible: boolean }) {
+  const [active, setActive] = useState('hero')
   const [open, setOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const fn = () => setScrolled(window.scrollY > 30)
-    window.addEventListener('scroll', fn, { passive: true })
-    return () => window.removeEventListener('scroll', fn)
+    const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && setActive(e.target.id)), { rootMargin: '-45% 0px -50% 0px' })
+    NAV.forEach(n => { const el = document.getElementById(n.id); if (el) io.observe(el) })
+    const onScroll = () => setScrolled(window.scrollY > 40)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => { io.disconnect(); window.removeEventListener('scroll', onScroll) }
   }, [])
 
-  const goto = (id: string) => {
-    setOpen(false)
-    document.getElementById(id.toLowerCase())?.scrollIntoView({ behavior: 'smooth' })
-  }
+  // mobile menu: close on Escape and outside click (spec §4.1)
+  useEffect(() => {
+    if (!open) return
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    const click = (e: PointerEvent) => !menuRef.current?.contains(e.target as Node) && setOpen(false)
+    window.addEventListener('keydown', key)
+    window.addEventListener('pointerdown', click)
+    return () => { window.removeEventListener('keydown', key); window.removeEventListener('pointerdown', click) }
+  }, [open])
+
+  const hidden = visible ? '' : 'pointer-events-none opacity-0'
 
   return (
-    <motion.header
-      initial={{ y: -70, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.5 }}
-      style={{
-        position: 'fixed', top: 0, left: 0, right: 0, zIndex: 50,
-        transition: 'background 0.3s, box-shadow 0.3s',
-        background: scrolled ? 'rgba(11,15,26,0.85)' : 'transparent',
-        backdropFilter: scrolled ? 'blur(16px)' : 'none',
-        borderBottom: scrolled ? '1px solid rgba(255,255,255,0.06)' : '1px solid transparent',
-      }}
-    >
-      <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 64 }}>
-        {/* Logo */}
-        <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'none', border: 'none', cursor: 'pointer' }}>
-          <div style={{ width: 34, height: 34, borderRadius: 9, background: '#00c9a7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <Code2 size={17} color="#0b0f1a" />
-          </div>
-          <span style={{ fontWeight: 800, fontSize: 16, color: '#fff', letterSpacing: 0.2 }}>
-            Sathya<span style={{ color: '#00c9a7' }}>Krishna</span>
-          </span>
-        </button>
+    <>
+      <a href="#main" className="sr-only z-[60] rounded-md bg-accent px-3 py-2 text-accent-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Skip to content</a>
 
-        {/* Desktop nav */}
-        <nav style={{ display: 'flex', alignItems: 'center', gap: 32 }} className="hidden-mobile">
-          {NAV_LINKS.map(l => (
-            <button key={l} onClick={() => goto(l)}
-              style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#94a3b8', fontSize: 14, fontWeight: 500, padding: '4px 0', transition: 'color 0.2s', fontFamily: 'inherit' }}
-              onMouseEnter={e => (e.currentTarget.style.color = '#00c9a7')}
-              onMouseLeave={e => (e.currentTarget.style.color = '#94a3b8')}
-            >
-              {l}
-            </button>
-          ))}
-          <button onClick={() => goto('Contact')}
-            style={{ padding: '8px 20px', borderRadius: 10, border: '1.5px solid #00c9a7', background: 'transparent', color: '#00c9a7', fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', transition: 'background 0.2s' }}
-            onMouseEnter={e => (e.currentTarget.style.background = 'rgba(0,201,167,0.1)')}
-            onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
-          >
-            Hire Me
+      {/* floating pill nav */}
+      <header data-nav="top" className={`fixed inset-x-0 top-4 z-50 px-4 transition duration-700 ease-out ${hidden} ${visible ? '' : '-translate-y-6'}`}>
+        <div ref={menuRef} className="mx-auto flex max-w-[1200px] items-center justify-between gap-4">
+          <button onClick={() => go('hero')} aria-label="Back to top" className="glass h-11 w-11 cursor-pointer rounded-full p-0.5 xl:invisible"><img src={avatar} alt="" className="h-full w-full rounded-full object-cover" /></button>
+          <nav aria-label="Sections" className={`glass hidden items-center gap-1 rounded-full p-1.5 transition-shadow md:flex ${scrolled ? 'shadow-2xl shadow-black/60' : ''}`}>
+            {NAV.map(n => (
+              <a key={n.id} href={`#${n.id}`} onClick={e => { e.preventDefault(); go(n.id) }} aria-current={active === n.id ? 'true' : undefined}
+                className={`relative rounded-full px-4 py-2 text-sm transition-colors ${active === n.id ? 'bg-white/[0.08] text-fg' : 'text-muted hover:text-fg'}`}>
+                {n.label}
+                {active === n.id && <span className="absolute -bottom-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-accent" />}
+              </a>
+            ))}
+            <a href="#contact" onClick={e => { e.preventDefault(); go('contact') }} className="ml-1 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-ink transition hover:brightness-110">Hire me ↗</a>
+          </nav>
+          <button onClick={() => setOpen(v => !v)} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="mobile-menu"
+            className="glass grid h-11 w-11 cursor-pointer place-items-center rounded-xl text-fg md:hidden">
+            {open ? <X size={20} /> : <Menu size={20} />}
           </button>
-        </nav>
-
-        {/* Mobile burger */}
-        <button onClick={() => setOpen(v => !v)} className="show-mobile"
-          style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#94a3b8', padding: 4 }}>
-          {open ? <X size={22} /> : <Menu size={22} />}
-        </button>
-      </div>
-
-      {/* Mobile menu */}
-      <AnimatePresence>
-        {open && (
-          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}
-            style={{ borderTop: '1px solid rgba(255,255,255,0.06)', background: 'rgba(11,15,26,0.96)', backdropFilter: 'blur(16px)' }}>
-            <div style={{ maxWidth: 1200, margin: '0 auto', padding: '12px 24px', display: 'flex', flexDirection: 'column', gap: 4 }}>
-              {NAV_LINKS.map(l => (
-                <button key={l} onClick={() => goto(l)}
-                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#94a3b8', fontSize: 15, fontWeight: 500, textAlign: 'left', padding: '10px 0', fontFamily: 'inherit', borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
-                  {l}
-                </button>
+          {open && (
+            <div id="mobile-menu" className="glass absolute inset-x-4 top-14 rounded-2xl p-2 md:hidden">
+              {NAV.map(n => (
+                <a key={n.id} href={`#${n.id}`} onClick={e => { e.preventDefault(); setOpen(false); go(n.id) }}
+                  className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm ${active === n.id ? 'bg-white/[0.06] text-accent' : 'text-muted'}`}>
+                  <n.Icon size={16} />{n.label}
+                </a>
               ))}
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          )}
+        </div>
+      </header>
 
-      <style>{`
-        @media (max-width: 768px) { .hidden-mobile { display: none !important; } }
-        @media (min-width: 769px) { .show-mobile { display: none !important; } }
-      `}</style>
-    </motion.header>
+      {/* vertical side rail (wide screens) */}
+      <aside data-nav="rail" aria-label="Quick navigation" className={`glass glass-edge fixed top-6 bottom-6 left-5 z-50 hidden w-[72px] flex-col items-center rounded-2xl py-4 transition duration-700 ease-out xl:flex ${hidden} ${visible ? '' : '-translate-x-6'}`}>
+        <button onClick={() => go('hero')} aria-label="Back to top" className="mb-5 h-12 w-12 cursor-pointer rounded-full border border-accent/50 p-0.5 shadow-[0_0_16px_rgba(46,230,172,.35)] transition hover:border-accent"><img src={avatar} alt="" className="h-full w-full rounded-full object-cover" /></button>
+        <ul className="flex flex-col gap-1">
+          {NAV.map(n => (
+            <li key={n.id}>
+              <a href={`#${n.id}`} onClick={e => { e.preventDefault(); go(n.id) }} aria-label={n.label}
+                className={`group relative flex w-14 flex-col items-center gap-1 rounded-xl py-2 text-[10px] transition-colors ${active === n.id ? 'bg-white/[0.07] text-accent' : 'text-dim hover:text-fg'}`}>
+                {active === n.id && <span className="absolute top-2 -right-[9px] bottom-2 w-0.5 rounded bg-accent shadow-[0_0_10px_#2ee6ac]" />}
+                <n.Icon size={17} strokeWidth={1.75} />{n.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <span className="my-auto h-24 w-px bg-gradient-to-b from-transparent via-accent/40 to-transparent" aria-hidden />
+        <div className="flex flex-col gap-2">
+          <a href={GH} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="grid h-10 w-10 place-items-center rounded-xl text-dim transition hover:bg-white/5 hover:text-fg"><GithubIcon size={17} /></a>
+          <a href={`mailto:${EMAIL}`} aria-label="Email" className="grid h-10 w-10 place-items-center rounded-xl text-dim transition hover:bg-white/5 hover:text-fg"><Mail size={17} /></a>
+        </div>
+      </aside>
+    </>
   )
 }
