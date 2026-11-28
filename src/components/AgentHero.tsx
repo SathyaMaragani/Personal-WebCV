@@ -264,10 +264,16 @@ export default function AgentHero({ onNav }: { onNav: () => void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // Perf: the spotlight is a fixed-size, pre-painted layer moved with transform (no repaint per pointer move)
+  const light = useRef<HTMLDivElement>(null)
+  const lightRaf = useRef(0)
   const spot = (e: React.PointerEvent<HTMLElement>) => {
     const r = e.currentTarget.getBoundingClientRect()
-    e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`)
-    e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`)
+    const x = e.clientX - r.left, y = e.clientY - r.top
+    cancelAnimationFrame(lightRaf.current)
+    lightRaf.current = requestAnimationFrame(() => {
+      if (light.current) light.current.style.transform = `translate3d(${x - 520}px, ${y - 520}px, 0)`
+    })
   }
 
   return (
@@ -276,7 +282,8 @@ export default function AgentHero({ onNav }: { onNav: () => void }) {
       <img data-a="bg" src={heroBg} alt="" aria-hidden fetchPriority="high"
         className="pointer-events-none absolute inset-y-0 right-0 h-full w-full object-cover object-right opacity-90 lg:w-[72%]"
         style={{ maskImage: 'linear-gradient(90deg, transparent 0%, #000 38%)', WebkitMaskImage: 'linear-gradient(90deg, transparent 0%, #000 38%)' }} />
-      <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(520px circle at var(--mx, 30%) var(--my, 40%), rgba(46,230,172,0.08), transparent 65%)' }} />
+      <div ref={light} aria-hidden className="pointer-events-none absolute top-0 left-0 h-[1040px] w-[1040px] will-change-transform"
+        style={{ background: 'radial-gradient(520px circle at center, rgba(46,230,172,0.08), transparent 65%)', transform: 'translate3d(calc(30vw - 520px), calc(40svh - 520px), 0)' }} />
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-b from-transparent to-ink" />
 
       {/* ── the real hero ── */}

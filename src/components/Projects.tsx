@@ -26,17 +26,16 @@ function Links({ url, repo, accent, title }: { url?: string; repo: string; accen
 }
 
 function BrowserShot({ src, alt, url, accent }: { src: string; alt: string; url?: string; accent: string }) {
-  const [t, setT] = useState('')
   return (
     <div className="[perspective:1200px]">
       <div
         onMouseMove={e => {
           const r = e.currentTarget.getBoundingClientRect()
           const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5
-          setT(`rotateY(${x * 5}deg) rotateX(${-y * 5}deg)`)
+          e.currentTarget.style.transform = `rotateY(${x * 5}deg) rotateX(${-y * 5}deg)`
         }}
-        onMouseLeave={() => setT('')}
-        style={{ transform: t, transition: 'transform .25s ease-out', boxShadow: `0 24px 60px -20px ${accent}40` }}
+        onMouseLeave={e => { e.currentTarget.style.transform = '' }}
+        style={{ transition: 'transform .25s ease-out', boxShadow: `0 24px 60px -20px ${accent}40` }}
         className="glass overflow-hidden rounded-[18px]"
       >
         <div className="flex items-center gap-1.5 border-b border-line px-3 py-2">

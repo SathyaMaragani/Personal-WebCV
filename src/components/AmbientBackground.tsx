@@ -5,7 +5,7 @@
  */
 export default function AmbientBackground() {
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-ink">
+    <div aria-hidden className="ambient pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-ink">
       {/* aurora lights */}
       <div className="aurora aurora-a" />
       <div className="aurora aurora-b" />
@@ -14,8 +14,8 @@ export default function AmbientBackground() {
 
       {/* perspective floor grid, with a glow line travelling across it */}
       <div className="bg-floor">
-        <div className="bg-floor-grid" />
-        <div className="bg-floor-scan" />
+        <div className="bg-floor-grid"><div className="bg-floor-lines" /></div>
+        <div className="bg-floor-scan"><div className="bg-floor-band" /></div>
       </div>
 
       {/* star dust, two parallax layers */}

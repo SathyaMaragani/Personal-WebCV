@@ -77,6 +77,12 @@ export default function TechGlobe() {
     let W = 0, H = 0, R = 0, orbSize = 48, dpr = 1, raf = 0, last = 0, t = 0, visible = true
     const radius = (k: number) => Math.min(R * k, W / 2 - orbSize * 0.6)
 
+    // Perf: everything that only depends on size is computed once per resize, not per frame.
+    let atm: CanvasGradient, body: CanvasGradient
+    let frontRings: { path: Path2D; style: string }[] = []
+    const ringR: number[] = []
+    const zCache: string[] = []
+
     const size = () => {
       W = el.clientWidth
       H = W < 640 ? W : Math.min(W * 0.6, 600)
@@ -86,69 +92,87 @@ export default function TechGlobe() {
       dpr = Math.min(window.devicePixelRatio || 1, 2)
       for (const c of [bc, fc]) { c.width = W * dpr; c.height = H * dpr; c.style.width = `${W}px`; c.style.height = `${H}px` }
       Object.assign(hl.style, { width: `${R * 2}px`, height: `${R * 2}px`, left: `${W / 2 - R}px`, top: `${H / 2 - R}px` })
+
+      const cx = W / 2, cy = H / 2
+      atm = fx.createRadialGradient(cx, cy, R * 0.85, cx, cy, R * 1.3)
+      atm.addColorStop(0, 'rgba(46,230,172,0.22)'); atm.addColorStop(1, 'rgba(46,230,172,0)')
+      body = fx.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.1, cx, cy, R)
+      body.addColorStop(0, 'rgba(56,189,248,0.18)'); body.addColorStop(1, 'rgba(8,26,30,0.62)')
+
+      // rings are fixed in space: far halves go on the back canvas once, near halves become cached paths
+      bx.setTransform(dpr, 0, 0, dpr, 0, 0); bx.clearRect(0, 0, W, H)
+      frontRings = []
+      const N = 160
+      RINGS.forEach((ring, i) => {
+        const r = radius(ring.k), pitch = ring.pitch * D, roll = ring.roll * D
+        ringR[i] = r
+        const back = new Path2D(), front = new Path2D()
+        for (let j = 0; j < N; j++) {
+          const a = orbitPoint(r, (j / N) * Math.PI * 2, pitch, roll), b = orbitPoint(r, ((j + 1) / N) * Math.PI * 2, pitch, roll)
+          const path = a.z + b.z > 0 ? front : back
+          path.moveTo(cx + a.x, cy + a.y); path.lineTo(cx + b.x, cy + b.y)
+        }
+        bx.strokeStyle = i === 0 ? 'rgba(46,230,172,0.14)' : 'rgba(170,190,255,0.08)'
+        bx.lineWidth = 1; bx.stroke(back)
+        frontRings.push({ path: front, style: i === 0 ? 'rgba(46,230,172,0.5)' : 'rgba(170,190,255,0.32)' })
+      })
+
+      orbs.current.forEach(n => { if (n) n.style.width = n.style.height = `${orbSize}px` })
+      zCache.length = 0
     }
+
+    // precomputed trig for every dot on the sphere
+    const prep = (pts: [number, number][]) => ({ cl: Float32Array.from(pts, p => Math.cos(p[0])), sl: Float32Array.from(pts, p => Math.sin(p[0])), lon: Float32Array.from(pts, p => p[1]) })
+    const GRID = prep(GRID_PTS), LANDP = prep(LAND_PTS)
+    const ct = Math.cos(TILT), st = Math.sin(TILT)
 
     const drawEarth = (ctx: CanvasRenderingContext2D, rot: number) => {
       const cx = W / 2, cy = H / 2
-      const atm = ctx.createRadialGradient(cx, cy, R * 0.85, cx, cy, R * 1.3)
-      atm.addColorStop(0, 'rgba(46,230,172,0.22)'); atm.addColorStop(1, 'rgba(46,230,172,0)')
       ctx.fillStyle = atm; ctx.beginPath(); ctx.arc(cx, cy, R * 1.3, 0, Math.PI * 2); ctx.fill()
-      const body = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.1, cx, cy, R)
-      body.addColorStop(0, 'rgba(56,189,248,0.18)'); body.addColorStop(1, 'rgba(8,26,30,0.62)')
       ctx.fillStyle = body; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill()
       ctx.strokeStyle = 'rgba(46,230,172,0.45)'; ctx.lineWidth = 1; ctx.stroke()
-      const ct = Math.cos(TILT), st = Math.sin(TILT)
-      const plot = (pts: [number, number][], r: number, front: string, back: string) => {
-        for (const [lat, lon] of pts) {
-          const cl = Math.cos(lat), x = cl * Math.sin(lon + rot), y0 = Math.sin(lat), z0 = cl * Math.cos(lon + rot)
-          const y = y0 * ct - z0 * st, z = y0 * st + z0 * ct
-          ctx.fillStyle = z > 0 ? front : back
-          ctx.fillRect(cx + x * R - r / 2, cy - y * R - r / 2, r, r)
+      // one path per colour instead of a fillStyle change + fill per dot
+      const plot = (P: ReturnType<typeof prep>, r: number, front: string, back: string) => {
+        const f = new Path2D(), b = new Path2D(), h = r / 2
+        for (let i = 0; i < P.lon.length; i++) {
+          const a = P.lon[i] + rot, x = P.cl[i] * Math.sin(a), z0 = P.cl[i] * Math.cos(a)
+          const y = P.sl[i] * ct - z0 * st, z = P.sl[i] * st + z0 * ct
+          ;(z > 0 ? f : b).rect(cx + x * R - h, cy - y * R - h, r, r)
         }
+        ctx.fillStyle = back; ctx.fill(b)
+        ctx.fillStyle = front; ctx.fill(f)
       }
-      plot(GRID_PTS, 1, 'rgba(120,220,255,0.35)', 'rgba(120,220,255,0.06)')
-      plot(LAND_PTS, 2.2, 'rgba(46,230,172,0.95)', 'rgba(46,230,172,0.12)')
+      plot(GRID, 1, 'rgba(120,220,255,0.35)', 'rgba(120,220,255,0.06)')
+      plot(LANDP, 2.2, 'rgba(46,230,172,0.95)', 'rgba(46,230,172,0.12)')
     }
 
-    /** The exact path the orbs follow: far half on the back canvas, near half over the globe. */
     const drawRings = () => {
-      const cx = W / 2, cy = H / 2, N = 160
-      RINGS.forEach((ring, i) => {
-        const r = radius(ring.k), pitch = ring.pitch * D, roll = ring.roll * D
-        for (let j = 0; j < N; j++) {
-          const a = orbitPoint(r, (j / N) * Math.PI * 2, pitch, roll), b = orbitPoint(r, ((j + 1) / N) * Math.PI * 2, pitch, roll)
-          const front = a.z + b.z > 0
-          const ctx = front ? fx : bx
-          ctx.strokeStyle = i === 0
-            ? (front ? 'rgba(46,230,172,0.5)' : 'rgba(46,230,172,0.14)')
-            : (front ? 'rgba(170,190,255,0.32)' : 'rgba(170,190,255,0.08)')
-          ctx.lineWidth = front ? 1.2 : 1
-          ctx.beginPath(); ctx.moveTo(cx + a.x, cy + a.y); ctx.lineTo(cx + b.x, cy + b.y); ctx.stroke()
-        }
-      })
+      fx.lineWidth = 1.2
+      for (const r of frontRings) { fx.strokeStyle = r.style; fx.stroke(r.path) }
     }
 
     const placeOrbs = () => {
-      ALL.forEach((o, idx) => {
+      for (let idx = 0; idx < ALL.length; idx++) {
         const node = orbs.current[idx]
-        if (!node) return
-        const ring = RINGS[o.ri], r = radius(ring.k)
+        if (!node) continue
+        const o = ALL[idx], ring = RINGS[o.ri], r = ringR[o.ri]
         const th = t * ring.speed + (o.i / o.n) * Math.PI * 2 + o.ri * 0.5
         const p = orbitPoint(r, th, ring.pitch * D, ring.roll * D)
         const depth = p.z / r // -1 far … +1 near
         const behindGlobe = p.z < 0 && Math.hypot(p.x, p.y) < R
-        node.style.transform = `translate(${p.x - orbSize / 2}px, ${p.y - orbSize / 2}px) scale(${0.66 + 0.2 * (depth + 1)})`
-        node.style.zIndex = String(p.z > 0 ? 40 + Math.round(depth * 10) : 10 + Math.round((depth + 1) * 4))
+        node.style.transform = `translate3d(${p.x - orbSize / 2}px, ${p.y - orbSize / 2}px, 0) scale(${0.66 + 0.2 * (depth + 1)})`
         node.style.opacity = String(behindGlobe ? 0.35 : 0.55 + 0.225 * (depth + 1))
-        node.style.width = node.style.height = `${orbSize}px`
-      })
+        // z-order only changes when an orb crosses a depth band: skip the style write otherwise
+        const z = String(p.z > 0 ? 40 + Math.round(depth * 10) : 10 + Math.round((depth + 1) * 4))
+        if (zCache[idx] !== z) { zCache[idx] = z; node.style.zIndex = z }
+      }
     }
 
     const frame = (now: number) => {
       const dt = last ? Math.min((now - last) / 1000, 0.05) : 0
       last = now
       if (!paused.current) t += dt
-      for (const ctx of [bx, fx]) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H) }
+      fx.setTransform(dpr, 0, 0, dpr, 0, 0); fx.clearRect(0, 0, W, H) // back canvas holds the static far ring halves
       drawEarth(fx, t * 0.25)
       drawRings()
       placeOrbs()
