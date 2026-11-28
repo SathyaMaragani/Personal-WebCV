@@ -22,7 +22,7 @@ const SKELETONS = ['name', 'role', 'tag', 'cta', 'card'] as const
 const CODE: [string, string][] = [
   ['const ', 'sathyaKrishna = {'],
   ["  role: ", "'Web Developer',"],
-  ['  focus: ', "['Web', 'AI agents', '3D'],"],
+  ['  focus: ', "['Web', 'AI/ML', 'Data Science', '3D'],"],
   ['  stack: ', "['React', 'TypeScript', 'Python'],"],
   ['  shipped: ', "'10+ projects',"],
   ['  motto: ', "'Building ideas into reality',"],
@@ -289,7 +289,7 @@ export default function AgentHero({ onNav }: { onNav: () => void }) {
             Sathya<br />Krishna
           </h1>
           <p data-a="role" className="mt-6 w-fit text-lg font-medium text-fg sm:text-xl">
-            Web Developer <span className="text-accent">·</span> 3D Artist <span className="text-accent">·</span> Problem Solver
+            Web Developer <span className="text-accent">·</span> AI/ML Engineer <span className="text-accent">·</span> Data Scientist <span className="text-accent">·</span> 3D Artist <span className="text-accent">·</span> Problem Solver
           </p>
           <p data-a="tag" className="mt-4 max-w-[34rem] text-base leading-relaxed text-muted sm:text-[17px]">
             I build fast, good-looking web apps: multi-agent chemistry workbenches, on-device AI and 3D booking flows. I take ideas all the way to production.
