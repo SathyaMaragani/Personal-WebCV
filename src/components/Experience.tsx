@@ -4,6 +4,11 @@ import SectionHeader from './SectionHeader'
 
 const TIMELINE = [
   {
+    when: 'Nov 2026 – Now', Icon: Briefcase, role: 'Backend Engineer', org: 'Sanyam · early-stage startup', now: true,
+    points: ['Building the Python and FastAPI backend of a discipline-first trading platform', 'Order validation, risk checks and paper-trade execution', 'Versioned database migrations, automated tests and Windows builds in CI'],
+    tags: ['Python', 'FastAPI', 'SQL'],
+  },
+  {
     when: '2023 – Now', Icon: Briefcase, role: 'Independent Web Developer', org: 'Self-employed', now: true,
     points: ['Built 10+ projects from scratch, from production web apps to AI agents', 'Scalable, responsive, user-friendly solutions with a focus on performance', 'Collaborated with users and peers to ship high-quality products'],
     tags: ['React', 'TypeScript', 'Full-stack'],

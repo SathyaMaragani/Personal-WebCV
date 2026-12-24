@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowUpRight, Copy, Check, MapPin, Mail } from 'lucide-react'
 import { GithubIcon } from './icons'
+import HoloPortrait from './HoloPortrait'
 import { EMAIL, GH } from '../data/projects'
 import scene from '../assets/generated/contact-scene.webp'
 
@@ -51,6 +52,8 @@ export default function Contact() {
             </div>
           </div>
         </motion.div>
+
+        <HoloPortrait className="mx-auto w-full max-w-[300px] sm:max-w-[380px] lg:col-start-1 lg:row-start-1 lg:max-w-[480px]" />
       </div>
     </section>
   )

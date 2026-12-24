@@ -117,6 +117,32 @@ body {
 
 .grain { position: absolute; inset: 0; opacity: .05; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
+/* ── ASCII hologram (contact) ──
+   The portrait canvas is static; only transform/opacity animate, plus a brief clip-path glitch. */
+.holo { position: relative; aspect-ratio: 4 / 5; perspective: 900px; pointer-events: none; user-select: none; }
+.holo::before { content: ''; position: absolute; inset: -14% -20%; background: radial-gradient(closest-side, rgba(8,12,16,.92) 40%, rgba(8,12,16,.6) 68%, transparent); }
+.holo-figure {
+  position: absolute; inset: 0; overflow: hidden; animation: holo-sway 9s ease-in-out infinite alternate, holo-flicker 6s linear infinite;
+  mask-image: linear-gradient(180deg, #000 72%, transparent 97%), linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-composite: intersect;
+  -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 97%), linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); -webkit-mask-composite: source-in;
+}
+.holo-figure > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.holo-ghost { opacity: 0; animation: holo-glitch 7s steps(1) infinite; }
+.holo-lines { background: repeating-linear-gradient(180deg, transparent 0 2px, rgba(8,12,16,.28) 2px 4px); }
+.holo-figure > .holo-band { height: 26%; transform: translateY(-110%); background: linear-gradient(180deg, transparent, rgba(46,230,172,.16) 65%, rgba(165,232,255,.30) 88%, transparent); mask-image: linear-gradient(90deg, transparent 12%, #000 40%, #000 60%, transparent 88%); -webkit-mask-image: linear-gradient(90deg, transparent 12%, #000 40%, #000 60%, transparent 88%); animation: holo-band 4.5s linear infinite; }
+.holo-beam { position: absolute; inset: 18% 0 2%; clip-path: polygon(0 0, 100% 0, 66% 100%, 34% 100%); background: linear-gradient(0deg, rgba(46,230,172,.34), rgba(56,189,248,.10) 55%, transparent); }
+.holo-base { position: absolute; left: 22%; right: 22%; bottom: -3%; height: 10%; border-radius: 50%; border: 1px solid rgba(46,230,172,.55); background: radial-gradient(ellipse, rgba(165,255,226,.75), rgba(46,230,172,.28) 38%, transparent 72%); box-shadow: 0 0 0 8px rgba(46,230,172,.06), 0 0 36px rgba(46,230,172,.35); }
+@keyframes holo-sway { from { transform: rotateY(-10deg) translateY(4px); } to { transform: rotateY(10deg) translateY(-6px); } }
+@keyframes holo-flicker { 0%, 41%, 44%, 78%, 81%, 100% { opacity: 1; } 42.5% { opacity: .78; } 79.5% { opacity: .86; } }
+@keyframes holo-band { from { transform: translateY(-110%); } to { transform: translateY(400%); } }
+@keyframes holo-glitch {
+  0%, 100% { opacity: 0; }
+  91% { opacity: .9; transform: translateX(-2.5%); clip-path: inset(22% 0 62% 0); }
+  93% { opacity: .9; transform: translateX(3%); clip-path: inset(48% 0 34% 0); }
+  95% { opacity: .7; transform: translateX(-1.5%); clip-path: inset(8% 0 80% 0); }
+  96.5% { opacity: 0; }
+}
+
 :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 4px; border-radius: 4px; }
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: var(--color-ink); }
