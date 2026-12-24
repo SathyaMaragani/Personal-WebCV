@@ -6,7 +6,7 @@ import arch from '../assets/generated/about-arch.webp'
 const STATS = [
   ['10+', 'Shipped projects'],
   ['2+', 'Years coding'],
-  ['3', 'Certifications'],
+  ['5', 'Certifications'],
   ['35', 'Tools in my stack'],
 ]
 

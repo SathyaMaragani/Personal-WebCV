@@ -11,10 +11,15 @@ const TIMELINE = [
   { when: 'Ongoing', Icon: GraduationCap, role: 'B.Tech, Artificial Intelligence & Data Science', org: 'Undergraduate', points: [], tags: ['AI', 'Data Science'] },
 ]
 
+const FCC = { issuer: 'freeCodeCamp', href: 'https://www.freecodecamp.org/SathyaKrishna' }
+const nasscom = (id: string) => ({ issuer: 'NASSCOM FutureSkills Prime', href: `https://www.futureskillsprime.in/LX/ecertificate/verification?id=${id}` })
+
 const CERTS = [
-  { name: 'Responsive Web Design', color: '#2ee6ac' },
-  { name: 'JavaScript Algorithms & Data Structures', color: '#fbbf24' },
-  { name: 'Front End Development Libraries (React)', color: '#38bdf8' },
+  { name: 'Responsive Web Design', color: '#2ee6ac', ...FCC },
+  { name: 'Front End Development Libraries (React)', color: '#38bdf8', ...FCC },
+  { name: 'React JS', color: '#fbbf24', ...nasscom('08288733-41923-008132-0') },
+  { name: 'Python / Python Django', color: '#a78bfa', ...nasscom('08288733-41923-497132-0') },
+  { name: 'Mobile App Development', color: '#f472b6', ...nasscom('08288733-41923-897132-0') },
 ]
 
 const reveal = { initial: { opacity: 0, y: 12 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: '-60px' } }
@@ -53,14 +58,14 @@ export default function Experience() {
           </ol>
 
           <motion.div {...reveal} transition={{ duration: 0.35, delay: 0.1 }} className="space-y-3">
-            <h3 className="font-mono text-xs tracking-[0.18em] text-dim uppercase">Certifications · freeCodeCamp</h3>
+            <h3 className="font-mono text-xs tracking-[0.18em] text-dim uppercase">Certifications</h3>
             {CERTS.map(c => (
-              <a key={c.name} href="https://www.freecodecamp.org/SathyaKrishna" target="_blank" rel="noopener noreferrer"
+              <a key={c.name} href={c.href} target="_blank" rel="noopener noreferrer"
                 className="glass flex min-h-16 items-center gap-4 rounded-[18px] p-4 transition hover:border-white/25">
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl" style={{ color: c.color, background: `${c.color}18` }}><BadgeCheck size={18} aria-hidden /></span>
                 <div className="min-w-0 flex-1">
                   <p className="font-medium text-fg">{c.name}</p>
-                  <p className="font-mono text-[11px] text-dim">Completed · verify on freeCodeCamp</p>
+                  <p className="font-mono text-[11px] text-dim">{c.issuer} · verify</p>
                 </div>
                 <ArrowUpRight size={16} className="shrink-0 text-dim" aria-hidden />
               </a>
